@@ -1,6 +1,6 @@
 import express, { Request, Response } from "express";
 import { PrismaClient } from "@prisma/client";
-import { requireAdminKey, isAdminRequest } from "../middleware/adminAuth";
+import { requireAdminKey } from "../middleware/adminAuth";
 
 const prisma = new PrismaClient();
 const annotationRouter = express.Router();
@@ -151,7 +151,7 @@ annotationRouter.get("/:id", requireAdminKey, async (req: Request, res: Response
   }
 });
 
-annotationRouter.put("/:id", async (req: Request, res: Response) => {
+annotationRouter.put("/:id", requireAdminKey, async (req: Request, res: Response) => {
   const { id } = req.params;
   const {
     audioFileId,
@@ -180,16 +180,6 @@ annotationRouter.put("/:id", async (req: Request, res: Response) => {
 
     if (!existingAnnotation) {
       res.status(404).json({ error: "Annotation not found" });
-      return;
-    }
-
-    const requestingUser = (req as any).user;
-
-    if (
-      !isAdminRequest(req) &&
-      requestingUser?.userId !== existingAnnotation.annotatedBy
-    ) {
-      res.status(403).json({ error: "You can only update your own annotations." });
       return;
     }
 
