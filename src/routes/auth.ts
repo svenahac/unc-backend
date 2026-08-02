@@ -7,7 +7,11 @@ import prisma from "../prisma"; // Use centralized Prisma client
 dotenv.config();
 
 const router = express.Router();
-const JWT_SECRET = process.env.JWT_SECRET || "fallback_secret_key";
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+  throw new Error("JWT_SECRET environment variable is not configured.");
+}
 
 // Middleware to verify JWT token
 const authMiddleware = (
@@ -27,7 +31,7 @@ const authMiddleware = (
     (req as any).user = decoded;
     next();
   } catch (error) {
-    res.status(401).json({ error: "Invalid token" + token });
+    res.status(401).json({ error: "Invalid or expired token" });
   }
 };
 
