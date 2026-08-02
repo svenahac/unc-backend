@@ -59,7 +59,7 @@ router.post("/register", async (req: Request, res: Response) => {
     const token = jwt.sign(
       { userId: newUser.id, username: newUser.username },
       JWT_SECRET,
-      { expiresIn: "24h" }
+      { expiresIn: "8h" }
     );
 
     res.status(201).json({
@@ -100,7 +100,7 @@ router.post("/login", async (req: Request, res: Response) => {
     const token = jwt.sign(
       { userId: user.id, username: user.username },
       JWT_SECRET,
-      { expiresIn: "24h" }
+      { expiresIn: "8h" }
     );
 
     res
