@@ -1,6 +1,6 @@
 import express, { Request, Response } from "express";
 import { PrismaClient } from "@prisma/client";
-import { requireAdminKey } from "../middleware/adminAuth";
+import { requireAdminKey, isAdminRequest } from "../middleware/adminAuth";
 
 const prisma = new PrismaClient();
 const userRouter = express.Router();
@@ -43,6 +43,13 @@ userRouter.get("/:id", requireAdminKey, async (req: Request, res: Response) => {
 
 userRouter.put("/:id", async (req: Request, res: Response) => {
   const { id } = req.params;
+  const requestingUser = (req as any).user;
+
+  if (!isAdminRequest(req) && requestingUser?.userId !== id) {
+    res.status(403).json({ error: "You can only update your own data." });
+    return;
+  }
+
   const {
     accuracy_label,
     accuracy_interval,

@@ -1,6 +1,6 @@
 import express, { Request, Response } from "express";
 import { PrismaClient } from "@prisma/client";
-import { requireAdminKey } from "../middleware/adminAuth";
+import { requireAdminKey, isAdminRequest } from "../middleware/adminAuth";
 
 const prisma = new PrismaClient();
 const annotationRouter = express.Router();
@@ -174,6 +174,25 @@ annotationRouter.put("/:id", async (req: Request, res: Response) => {
   } = req.body;
 
   try {
+    const existingAnnotation = await prisma.annotation.findUnique({
+      where: { id },
+    });
+
+    if (!existingAnnotation) {
+      res.status(404).json({ error: "Annotation not found" });
+      return;
+    }
+
+    const requestingUser = (req as any).user;
+
+    if (
+      !isAdminRequest(req) &&
+      requestingUser?.userId !== existingAnnotation.annotatedBy
+    ) {
+      res.status(403).json({ error: "You can only update your own annotations." });
+      return;
+    }
+
     const updatedAnnotation = await prisma.annotation.update({
       where: { id },
       data: {
