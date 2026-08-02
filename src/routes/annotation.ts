@@ -1,6 +1,6 @@
 import express, { Request, Response } from "express";
 import { PrismaClient } from "@prisma/client";
-import { authMiddleware } from "./auth";
+import { requireAdminKey } from "../middleware/adminAuth";
 
 const prisma = new PrismaClient();
 const annotationRouter = express.Router();
@@ -8,7 +8,6 @@ const annotationRouter = express.Router();
 // Route to add a new annotation
 annotationRouter.post(
   "/",
-  authMiddleware,
   async (req: Request, res: Response) => {
     try {
       const { 
@@ -102,7 +101,7 @@ annotationRouter.post(
 );
 
 // Route to get all annotations where audioFile.annotated is true
-annotationRouter.get("/all", async (req: Request, res: Response) => {
+annotationRouter.get("/all", requireAdminKey, async (req: Request, res: Response) => {
   try {
     const annotations = await prisma.annotation.findMany({
       where: {
@@ -129,7 +128,7 @@ annotationRouter.get("/all", async (req: Request, res: Response) => {
 });
 
 // Route to get all annotations for a specific audio file
-annotationRouter.get("/:id", async (req: Request, res: Response) => {
+annotationRouter.get("/:id", requireAdminKey, async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 

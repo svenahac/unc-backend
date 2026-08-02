@@ -1,10 +1,11 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
-import { authRouter } from "./routes/auth";
+import { authRouter, authMiddleware } from "./routes/auth";
 import { annotationRouter } from "./routes/annotation";
 import { audioRouter } from "./routes/audio";
 import { clipRouter } from "./routes/clip";
+import { sectionRouter } from "./routes/section";
 import { classRouter } from "./routes/classes";
 import { userRouter } from "./routes/user";
 
@@ -23,11 +24,12 @@ app.use(express.json());
 
 // Routes with Prefixes
 app.use("/auth", authRouter);
-app.use("/annotation", annotationRouter);
+app.use("/annotation", authMiddleware, annotationRouter);
 app.use("/audio", audioRouter);
 app.use("/clip", clipRouter);
-app.use("/classes", classRouter);
-app.use("/users", userRouter);
+app.use("/section", authMiddleware, sectionRouter);
+app.use("/classes", authMiddleware, classRouter);
+app.use("/users", authMiddleware, userRouter);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
